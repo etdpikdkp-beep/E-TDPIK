@@ -1,0 +1,6 @@
+{
+  "name": "e-TDPIK Dislautkan Kepri",
+  "description": "Aplikasi elektronik Tanda Daftar Pembudidaya Ikan Kecil (TDPIK) Dinas Kelautan dan Perikanan Provinsi Kepulauan Riau dengan formulir pendaftaran online, verifikasi admin, ekspor spreadsheet CSV/TSV, serta penerbitan sertifikat resmi lengkap dengan kode QR.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,502 @@
+{
+  "entities": {
+    "Registration": {
+      "title": "Registration",
+      "description": "Data pendaftaran pembudidaya ikan kecil (e-TDPIK) yang diajukan pemohon dan diverifikasi oleh admin Dislautkan Kepri.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "jenisPermohonan": {
+          "type": "string",
+          "enum": ["BARU", "PERPANJANGAN", "PERUBAHAN_DATA"]
+        },
+        "nomorTdpikLama": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "nama": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "noKtp": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 20,
+          "pattern": "^[0-9]{16}$"
+        },
+        "alamatPemilik": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 300
+        },
+        "telepon": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 25
+        },
+        "bidangUsaha": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "jenisIkan": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "saranaUsaha": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "luas": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "produksi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "lokasiUsaha": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "titikKoordinat": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "desaKelurahan": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "kecamatan": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "kabupatenKota": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "provinsi": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "izinLokasi": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "suratRekomendasi": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "fotoDataUrl": {
+          "type": "string",
+          "maxLength": 450000
+        },
+        "uploadedDocs": {
+          "type": "array",
+          "description": "Daftar kunci dokumen pendukung yang diunggah pemohon."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["MENUNGGU_VERIFIKASI", "PERLU_PERBAIKAN", "TERBIT", "DITOLAK"]
+        },
+        "nomorTdpik": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "tanggalTerbit": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "tempatTerbit": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "kepalaDinasNama": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "kepalaDinasPangkat": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "kepalaDinasNip": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "catatanAdmin": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "verifiedBy": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "drivePdfFileId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "drivePdfUrl": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "driveDataFileId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "sheetsSynced": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "jenisPermohonan",
+        "nama",
+        "noKtp",
+        "alamatPemilik",
+        "telepon",
+        "bidangUsaha",
+        "jenisIkan",
+        "saranaUsaha",
+        "luas",
+        "produksi",
+        "lokasiUsaha",
+        "titikKoordinat",
+        "desaKelurahan",
+        "kecamatan",
+        "kabupatenKota",
+        "provinsi",
+        "izinLokasi",
+        "suratRekomendasi",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RegistrationAttachment": {
+      "title": "RegistrationAttachment",
+      "description": "Berkas dokumen pendukung (Foto KTP, Foto Unit Usaha, Foto Satelit, Surat Permohonan PDF, NIB PDF) yang disimpan per bagian.",
+      "type": "object",
+      "properties": {
+        "docKey": {
+          "type": "string",
+          "enum": ["fotoKtp", "fotoUnitUsaha", "fotoSatelit", "suratPermohonan", "nib"]
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/jpeg", "image/png", "application/pdf"]
+        },
+        "fileSize": {
+          "type": "number"
+        },
+        "chunkIndex": {
+          "type": "number"
+        },
+        "totalChunks": {
+          "type": "number"
+        },
+        "dataChunk": {
+          "type": "string",
+          "maxLength": 700000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "docKey",
+        "fileName",
+        "mimeType",
+        "fileSize",
+        "chunkIndex",
+        "totalChunks",
+        "dataChunk",
+        "createdAt"
+      ]
+    },
+    "IssuedCertificate": {
+      "title": "IssuedCertificate",
+      "description": "Dokumen sertifikat e-TDPIK resmi yang telah diterbitkan untuk verifikasi kode QR.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "jenisPermohonan": {
+          "type": "string",
+          "enum": ["BARU", "PERPANJANGAN", "PERUBAHAN_DATA"]
+        },
+        "nomorTdpik": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 80
+        },
+        "nama": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "noKtp": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 20
+        },
+        "alamatPemilik": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "telepon": {
+          "type": "string",
+          "maxLength": 25
+        },
+        "bidangUsaha": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "jenisIkan": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "saranaUsaha": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "luas": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "produksi": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "lokasiUsaha": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "titikKoordinat": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "desaKelurahan": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "kecamatan": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "kabupatenKota": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "provinsi": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "izinLokasi": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "suratRekomendasi": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "fotoDataUrl": {
+          "type": "string",
+          "maxLength": 450000
+        },
+        "tanggalTerbit": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "tempatTerbit": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "kepalaDinasNama": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "kepalaDinasPangkat": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "kepalaDinasNip": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "statusSertifikat": {
+          "type": "string",
+          "enum": ["AKTIF", "DICABUT"]
+        },
+        "drivePdfUrl": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "issuedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "nomorTdpik",
+        "nama",
+        "noKtp",
+        "alamatPemilik",
+        "telepon",
+        "bidangUsaha",
+        "jenisIkan",
+        "saranaUsaha",
+        "luas",
+        "produksi",
+        "lokasiUsaha",
+        "titikKoordinat",
+        "desaKelurahan",
+        "kecamatan",
+        "kabupatenKota",
+        "provinsi",
+        "izinLokasi",
+        "suratRekomendasi",
+        "tanggalTerbit",
+        "tempatTerbit",
+        "kepalaDinasNama",
+        "kepalaDinasPangkat",
+        "kepalaDinasNip",
+        "statusSertifikat",
+        "issuedAt"
+      ]
+    },
+    "WorkspaceSettings": {
+      "title": "WorkspaceSettings",
+      "description": "Konfigurasi Google Sheets, Google Drive, penomoran TDPIK, dan penandatangan resmi Kepala Dinas.",
+      "type": "object",
+      "properties": {
+        "spreadsheetId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "spreadsheetUrl": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "sheetTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "driveRootFolderId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "driveCertFolderId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "driveDataFolderId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "driveRootFolderUrl": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "nextSequenceNumber": {
+          "type": "number"
+        },
+        "kepalaDinasNama": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "kepalaDinasPangkat": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "kepalaDinasNip": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "tempatTerbit": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "publicBaseUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Daftar UID administrator tambahan yang diizinkan mengelola verifikasi e-TDPIK.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["ADMIN"]
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/registrations/{regId}": {
+      "schema": { "$ref": "#/entities/Registration" },
+      "description": "Dokumen pendaftaran pembudidaya ikan kecil. Dapat dibuat secara terbuka oleh pemohon dengan validasi ketat; hanya dapat dibaca/diverifikasi/diubah oleh admin."
+    },
+    "/registrations/{regId}/attachments/{attId}": {
+      "schema": { "$ref": "#/entities/RegistrationAttachment" },
+      "description": "Lampiran dokumen pendukung (Foto KTP, Foto Unit Usaha, Foto Satelit, Surat Permohonan PDF, NIB PDF) dengan proteksi baca khusus admin."
+    },
+    "/issued_certificates/{certId}": {
+      "schema": { "$ref": "#/entities/IssuedCertificate" },
+      "description": "Dokumen e-TDPIK resmi yang telah terbit untuk verifikasi langsung melalui pemindaian kode QR (get tunggal berdasarkan ID; list hanya untuk admin)."
+    },
+    "/app_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/WorkspaceSettings" },
+      "description": "Konfigurasi Google Sheets, Google Drive, dan pejabat penandatangan (hanya admin)."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Daftar administrator tambahan Dislautkan Kepri."
+    }
+  }
+}

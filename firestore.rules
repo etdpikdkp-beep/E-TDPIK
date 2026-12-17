@@ -1,0 +1,245 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'etdpikdkp@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isValidRegistrationBase(data) {
+      return data.id is string && data.id.size() >= 3 && data.id.size() <= 128 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.jenisPermohonan in ['BARU', 'PERPANJANGAN', 'PERUBAHAN_DATA']
+        && (!('nomorTdpikLama' in data) || (data.nomorTdpikLama is string && data.nomorTdpikLama.size() <= 80))
+        && data.nama is string && data.nama.size() >= 2 && data.nama.size() <= 120
+        && data.noKtp is string && data.noKtp.size() == 16 && data.noKtp.matches('^[0-9]{16}$')
+        && data.alamatPemilik is string && data.alamatPemilik.size() >= 3 && data.alamatPemilik.size() <= 300
+        && data.telepon is string && data.telepon.size() >= 8 && data.telepon.size() <= 25
+        && data.bidangUsaha is string && data.bidangUsaha.size() >= 3 && data.bidangUsaha.size() <= 120
+        && data.jenisIkan is string && data.jenisIkan.size() >= 2 && data.jenisIkan.size() <= 120
+        && data.saranaUsaha is string && data.saranaUsaha.size() >= 2 && data.saranaUsaha.size() <= 200
+        && data.luas is string && data.luas.size() >= 1 && data.luas.size() <= 60
+        && data.produksi is string && data.produksi.size() >= 1 && data.produksi.size() <= 60
+        && data.lokasiUsaha is string && data.lokasiUsaha.size() >= 2 && data.lokasiUsaha.size() <= 200
+        && data.titikKoordinat is string && data.titikKoordinat.size() >= 3 && data.titikKoordinat.size() <= 100
+        && data.desaKelurahan is string && data.desaKelurahan.size() >= 2 && data.desaKelurahan.size() <= 100
+        && data.kecamatan is string && data.kecamatan.size() >= 2 && data.kecamatan.size() <= 100
+        && data.kabupatenKota is string && data.kabupatenKota.size() >= 2 && data.kabupatenKota.size() <= 100
+        && data.provinsi is string && data.provinsi.size() >= 2 && data.provinsi.size() <= 80
+        && data.izinLokasi is string && data.izinLokasi.size() <= 150
+        && data.suratRekomendasi is string && data.suratRekomendasi.size() <= 150
+        && (!('fotoDataUrl' in data) || (data.fotoDataUrl is string && data.fotoDataUrl.size() <= 450000))
+        && (!('uploadedDocs' in data) || (
+          data.uploadedDocs is list
+          && data.uploadedDocs.size() <= 6
+          && data.uploadedDocs.hasOnly(['fotoKtp', 'fotoPemilik', 'fotoUnitUsaha', 'fotoSatelit', 'suratPermohonan', 'nib'])
+        ))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNewRegistration(data, regId) {
+      return isValidRegistrationBase(data)
+        && data.id == regId
+        && data.status == 'MENUNGGU_VERIFIKASI'
+        && data.createdAt == request.time
+        && data.updatedAt == request.time
+        && data.keys().hasAll([
+          'id', 'jenisPermohonan', 'nama', 'noKtp', 'alamatPemilik', 'telepon', 'bidangUsaha',
+          'jenisIkan', 'saranaUsaha', 'luas', 'produksi', 'lokasiUsaha',
+          'titikKoordinat', 'desaKelurahan', 'kecamatan', 'kabupatenKota',
+          'provinsi', 'izinLokasi', 'suratRekomendasi', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'jenisPermohonan', 'nomorTdpikLama', 'nama', 'noKtp', 'alamatPemilik', 'telepon', 'bidangUsaha',
+          'jenisIkan', 'saranaUsaha', 'luas', 'produksi', 'lokasiUsaha',
+          'titikKoordinat', 'desaKelurahan', 'kecamatan', 'kabupatenKota',
+          'provinsi', 'izinLokasi', 'suratRekomendasi', 'fotoDataUrl', 'uploadedDocs',
+          'status', 'createdAt', 'updatedAt'
+        ]);
+    }
+
+    function isValidAdminRegistrationUpdate(data, regId) {
+      return isValidRegistrationBase(data)
+        && data.id == regId
+        && data.createdAt == existing().createdAt
+        && data.updatedAt == request.time
+        && data.status in ['MENUNGGU_VERIFIKASI', 'PERLU_PERBAIKAN', 'TERBIT', 'DITOLAK']
+        && (!('nomorTdpik' in data) || (data.nomorTdpik is string && data.nomorTdpik.size() <= 80))
+        && (!('tanggalTerbit' in data) || (data.tanggalTerbit is string && data.tanggalTerbit.size() <= 60))
+        && (!('tempatTerbit' in data) || (data.tempatTerbit is string && data.tempatTerbit.size() <= 80))
+        && (!('kepalaDinasNama' in data) || (data.kepalaDinasNama is string && data.kepalaDinasNama.size() <= 120))
+        && (!('kepalaDinasPangkat' in data) || (data.kepalaDinasPangkat is string && data.kepalaDinasPangkat.size() <= 80))
+        && (!('kepalaDinasNip' in data) || (data.kepalaDinasNip is string && data.kepalaDinasNip.size() <= 50))
+        && (!('catatanAdmin' in data) || (data.catatanAdmin is string && data.catatanAdmin.size() <= 500))
+        && (!('verifiedBy' in data) || (data.verifiedBy is string && data.verifiedBy.size() <= 120))
+        && (!('drivePdfFileId' in data) || (data.drivePdfFileId is string && data.drivePdfFileId.size() <= 160))
+        && (!('drivePdfUrl' in data) || (data.drivePdfUrl is string && data.drivePdfUrl.size() <= 400))
+        && (!('driveDataFileId' in data) || (data.driveDataFileId is string && data.driveDataFileId.size() <= 160))
+        && (!('sheetsSynced' in data) || data.sheetsSynced is bool)
+        && data.keys().hasOnly([
+          'id', 'jenisPermohonan', 'nomorTdpikLama', 'nama', 'noKtp', 'alamatPemilik', 'telepon', 'bidangUsaha',
+          'jenisIkan', 'saranaUsaha', 'luas', 'produksi', 'lokasiUsaha',
+          'titikKoordinat', 'desaKelurahan', 'kecamatan', 'kabupatenKota',
+          'provinsi', 'izinLokasi', 'suratRekomendasi', 'fotoDataUrl', 'uploadedDocs',
+          'status', 'nomorTdpik', 'tanggalTerbit', 'tempatTerbit',
+          'kepalaDinasNama', 'kepalaDinasPangkat', 'kepalaDinasNip',
+          'catatanAdmin', 'verifiedBy', 'drivePdfFileId', 'drivePdfUrl',
+          'driveDataFileId', 'sheetsSynced', 'createdAt', 'updatedAt'
+        ]);
+    }
+
+    function isValidAttachment(data) {
+      return data.docKey in ['fotoKtp', 'fotoUnitUsaha', 'fotoSatelit', 'suratPermohonan', 'nib']
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 180
+        && data.mimeType in ['image/jpeg', 'image/png', 'application/pdf']
+        && data.fileSize is int && data.fileSize >= 1 && data.fileSize <= 2200000
+        && data.chunkIndex is int && data.chunkIndex >= 0 && data.chunkIndex <= 10
+        && data.totalChunks is int && data.totalChunks >= 1 && data.totalChunks <= 10
+        && data.dataChunk is string && data.dataChunk.size() >= 1 && data.dataChunk.size() <= 700000
+        && data.createdAt == request.time
+        && data.keys().hasAll([
+          'docKey', 'fileName', 'mimeType', 'fileSize', 'chunkIndex', 'totalChunks', 'dataChunk', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'docKey', 'fileName', 'mimeType', 'fileSize', 'chunkIndex', 'totalChunks', 'dataChunk', 'createdAt'
+        ]);
+    }
+
+    function isValidIssuedCertificate(data, certId) {
+      return data.id is string && data.id == certId && isValidId(data.id)
+        && (!('jenisPermohonan' in data) || data.jenisPermohonan in ['BARU', 'PERPANJANGAN', 'PERUBAHAN_DATA'])
+        && data.nomorTdpik is string && data.nomorTdpik.size() >= 3 && data.nomorTdpik.size() <= 80
+        && data.nama is string && data.nama.size() >= 2 && data.nama.size() <= 120
+        && data.noKtp is string && data.noKtp.size() >= 16 && data.noKtp.size() <= 20
+        && data.alamatPemilik is string && data.alamatPemilik.size() >= 3 && data.alamatPemilik.size() <= 300
+        && data.telepon is string && data.telepon.size() >= 8 && data.telepon.size() <= 25
+        && data.bidangUsaha is string && data.bidangUsaha.size() >= 3 && data.bidangUsaha.size() <= 120
+        && data.jenisIkan is string && data.jenisIkan.size() >= 2 && data.jenisIkan.size() <= 120
+        && data.saranaUsaha is string && data.saranaUsaha.size() >= 2 && data.saranaUsaha.size() <= 200
+        && data.luas is string && data.luas.size() >= 1 && data.luas.size() <= 60
+        && data.produksi is string && data.produksi.size() >= 1 && data.produksi.size() <= 60
+        && data.lokasiUsaha is string && data.lokasiUsaha.size() >= 2 && data.lokasiUsaha.size() <= 200
+        && data.titikKoordinat is string && data.titikKoordinat.size() >= 3 && data.titikKoordinat.size() <= 100
+        && data.desaKelurahan is string && data.desaKelurahan.size() >= 2 && data.desaKelurahan.size() <= 100
+        && data.kecamatan is string && data.kecamatan.size() >= 2 && data.kecamatan.size() <= 100
+        && data.kabupatenKota is string && data.kabupatenKota.size() >= 2 && data.kabupatenKota.size() <= 100
+        && data.provinsi is string && data.provinsi.size() >= 2 && data.provinsi.size() <= 80
+        && data.izinLokasi is string && data.izinLokasi.size() <= 150
+        && data.suratRekomendasi is string && data.suratRekomendasi.size() <= 150
+        && (!('fotoDataUrl' in data) || (data.fotoDataUrl is string && data.fotoDataUrl.size() <= 450000))
+        && data.tanggalTerbit is string && data.tanggalTerbit.size() >= 3 && data.tanggalTerbit.size() <= 60
+        && data.tempatTerbit is string && data.tempatTerbit.size() >= 2 && data.tempatTerbit.size() <= 80
+        && data.kepalaDinasNama is string && data.kepalaDinasNama.size() >= 3 && data.kepalaDinasNama.size() <= 120
+        && data.kepalaDinasPangkat is string && data.kepalaDinasPangkat.size() >= 3 && data.kepalaDinasPangkat.size() <= 80
+        && data.kepalaDinasNip is string && data.kepalaDinasNip.size() >= 3 && data.kepalaDinasNip.size() <= 50
+        && data.statusSertifikat in ['AKTIF', 'DICABUT']
+        && (!('drivePdfUrl' in data) || (data.drivePdfUrl is string && data.drivePdfUrl.size() <= 400))
+        && data.issuedAt is timestamp
+        && data.keys().hasAll([
+          'id', 'nomorTdpik', 'nama', 'noKtp', 'alamatPemilik', 'telepon',
+          'bidangUsaha', 'jenisIkan', 'saranaUsaha', 'luas', 'produksi',
+          'lokasiUsaha', 'titikKoordinat', 'desaKelurahan', 'kecamatan',
+          'kabupatenKota', 'provinsi', 'izinLokasi', 'suratRekomendasi',
+          'tanggalTerbit', 'tempatTerbit', 'kepalaDinasNama', 'kepalaDinasPangkat',
+          'kepalaDinasNip', 'statusSertifikat', 'issuedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'jenisPermohonan', 'nomorTdpik', 'nama', 'noKtp', 'alamatPemilik', 'telepon',
+          'bidangUsaha', 'jenisIkan', 'saranaUsaha', 'luas', 'produksi',
+          'lokasiUsaha', 'titikKoordinat', 'desaKelurahan', 'kecamatan',
+          'kabupatenKota', 'provinsi', 'izinLokasi', 'suratRekomendasi',
+          'fotoDataUrl', 'tanggalTerbit', 'tempatTerbit', 'kepalaDinasNama',
+          'kepalaDinasPangkat', 'kepalaDinasNip', 'statusSertifikat',
+          'drivePdfUrl', 'issuedAt'
+        ]);
+    }
+
+    function isValidWorkspaceSettings(data) {
+      return (!('spreadsheetId' in data) || (data.spreadsheetId is string && data.spreadsheetId.size() <= 160))
+        && (!('spreadsheetUrl' in data) || (data.spreadsheetUrl is string && data.spreadsheetUrl.size() <= 400))
+        && (!('sheetTitle' in data) || (data.sheetTitle is string && data.sheetTitle.size() <= 120))
+        && (!('driveRootFolderId' in data) || (data.driveRootFolderId is string && data.driveRootFolderId.size() <= 160))
+        && (!('driveCertFolderId' in data) || (data.driveCertFolderId is string && data.driveCertFolderId.size() <= 160))
+        && (!('driveDataFolderId' in data) || (data.driveDataFolderId is string && data.driveDataFolderId.size() <= 160))
+        && (!('driveRootFolderUrl' in data) || (data.driveRootFolderUrl is string && data.driveRootFolderUrl.size() <= 400))
+        && (!('nextSequenceNumber' in data) || (data.nextSequenceNumber is int && data.nextSequenceNumber >= 1 && data.nextSequenceNumber <= 999999))
+        && (!('kepalaDinasNama' in data) || (data.kepalaDinasNama is string && data.kepalaDinasNama.size() <= 120))
+        && (!('kepalaDinasPangkat' in data) || (data.kepalaDinasPangkat is string && data.kepalaDinasPangkat.size() <= 80))
+        && (!('kepalaDinasNip' in data) || (data.kepalaDinasNip is string && data.kepalaDinasNip.size() <= 50))
+        && (!('tempatTerbit' in data) || (data.tempatTerbit is string && data.tempatTerbit.size() <= 80))
+        && (!('publicBaseUrl' in data) || (data.publicBaseUrl is string && data.publicBaseUrl.size() <= 300))
+        && data.updatedAt == request.time
+        && data.keys().hasAll(['updatedAt'])
+        && data.keys().hasOnly([
+          'spreadsheetId', 'spreadsheetUrl', 'sheetTitle',
+          'driveRootFolderId', 'driveCertFolderId', 'driveDataFolderId', 'driveRootFolderUrl',
+          'nextSequenceNumber', 'kepalaDinasNama', 'kepalaDinasPangkat',
+          'kepalaDinasNip', 'tempatTerbit', 'publicBaseUrl', 'updatedAt'
+        ]);
+    }
+
+    match /registrations/{regId} {
+      allow create: if isValidId(regId) && isValidNewRegistration(incoming(), regId);
+      allow get: if isValidId(regId) && isAdmin();
+      allow list: if isAdmin();
+      allow update: if isValidId(regId) && isAdmin() && isValidAdminRegistrationUpdate(incoming(), regId);
+      allow delete: if isValidId(regId) && isAdmin();
+
+      match /attachments/{attId} {
+        allow create: if isValidId(regId)
+          && isValidId(attId)
+          && isValidAttachment(incoming())
+          && exists(/databases/$(database)/documents/registrations/$(regId))
+          && get(/databases/$(database)/documents/registrations/$(regId)).data.status == 'MENUNGGU_VERIFIKASI';
+        allow get: if isValidId(regId) && isValidId(attId) && isAdmin();
+        allow list: if isAdmin();
+        allow update: if false;
+        allow delete: if isValidId(regId) && isValidId(attId) && isAdmin();
+      }
+    }
+
+    match /issued_certificates/{certId} {
+      allow get: if isValidId(certId);
+      allow list: if isAdmin();
+      allow create: if isValidId(certId) && isAdmin() && isValidIssuedCertificate(incoming(), certId);
+      allow update: if isValidId(certId) && isAdmin() && isValidIssuedCertificate(incoming(), certId) && incoming().issuedAt == existing().issuedAt;
+      allow delete: if isValidId(certId) && isAdmin();
+    }
+
+    match /app_settings/{settingId} {
+      allow get, list: if isAdmin();
+      allow create, update: if isValidId(settingId) && isAdmin() && isValidWorkspaceSettings(incoming());
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isAdmin();
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+  }
+}
